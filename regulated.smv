@@ -1,0 +1,74 @@
+MODULE traffic_light(period)
+    VAR
+        cnt : integer;
+        pass_for : {NS, WE};
+
+    ASSIGN
+        init(cnt) := 0;
+        init(pass_for) := NS;
+
+        next(cnt) := case
+            cnt = period : 0;
+            TRUE : cnt + 1;
+        esac;
+
+        next(pass_for) := case
+            cnt != period : pass_for;
+            pass_for = NS : WE;
+            TRUE : NS;
+        esac;
+
+MODULE road(car_new, pass_light)
+    VAR
+        q : integer;
+
+    DEFINE
+        car_go := (q > 0) & pass_light;
+
+    ASSIGN
+        init(q) := 0;
+        next(q) := case
+            car_new = TRUE & car_go : q;
+            car_new = TRUE & !car_go : q + 1;
+            car_go : q - 1;
+            TRUE : q;
+        esac;
+
+MODULE stream(period)
+    VAR
+        cnt : integer;
+
+    IVAR
+        car_new : boolean;
+
+    ASSIGN
+        init(cnt) := 1;
+        next(cnt) := case
+            cnt = period & car_new : 1;
+            cnt = period : cnt;
+            TRUE : cnt + 1;
+        esac;
+
+    TRANS
+    car_new -> cnt = period;
+
+MODULE main
+    VAR
+        -- Road queues (North, South, West, East)
+        light : traffic_light(3);
+        ns : road(ns_s.car_new, light.pass_for = NS);
+        sn : road(sn_s.car_new, light.pass_for = NS);
+        we : road(we_s.car_new, light.pass_for = WE);
+        ew : road(ew_s.car_new, light.pass_for = WE);
+
+        ns_s : stream(1);
+        sn_s : stream(3);
+        we_s : stream(4);
+        ew_s : stream(5);
+
+    LTLSPEC NAME ns_dont_starve := G (ns.q > 0 -> F ns.car_go);
+    LTLSPEC NAME sn_dont_starve := G (sn.q > 0 -> F sn.car_go);
+    LTLSPEC NAME we_dont_starve := G (we.q > 0 -> F we.car_go);
+    LTLSPEC NAME ew_dont_starve := G (ew.q > 0 -> F ew.car_go);
+
+    LTLSPEC NAME no_deadlock := G ((ns.q > 0 | sn.q > 0 | ew.q > 0 | we.q > 0) -> F(ns.car_go | sn.car_go | we.car_go | ew.car_go));

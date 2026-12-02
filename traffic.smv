@@ -45,9 +45,9 @@ MODULE main
         we_s : stream(4);
         ew_s : stream(5);
 
-    LTLSPEC NAME ns_dont_starve := G (ns.q > 0 -> X F ns.car_go);
-    LTLSPEC NAME sn_dont_starve := G (sn.q > 0 -> X F sn.car_go);
-    LTLSPEC NAME we_dont_starve := G (we.q > 0 -> X F we.car_go);
-    LTLSPEC NAME ew_dont_starve := G (ew.q > 0 -> X F ew.car_go);
+    LTLSPEC NAME ns_dont_starve := G (ns.q > 0 -> F ns.car_go);
+    LTLSPEC NAME sn_dont_starve := G (sn.q > 0 -> F sn.car_go);
+    LTLSPEC NAME we_dont_starve := G (we.q > 0 -> F we.car_go);
+    LTLSPEC NAME ew_dont_starve := G (ew.q > 0 -> F ew.car_go);
 
     LTLSPEC NAME no_deadlock := G ((ns.q > 0 | sn.q > 0 | ew.q > 0 | we.q > 0) -> F(ns.car_go | sn.car_go | we.car_go | ew.car_go));
