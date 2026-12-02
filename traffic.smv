@@ -1,64 +1,59 @@
 MODULE main
+    VAR
+        -- Road queues (North, South, West, East)
+        ns_q : integer;
+        sn_q : integer;
+        we_q : integer;
+        ew_q : integer;
+    IVAR
+        ns_new : boolean;
+        sn_new : boolean;
+        we_new : boolean;
+        ew_new : boolean;
 
-VAR
-    -- Road queues (North, South, West, East)
-    ns_q : integer;
-    sn_q : integer;
-    we_q : integer;
-    ew_q : integer;
-IVAR
-    ns_new : boolean;
-    sn_new : boolean;
-    we_new : boolean;
-    ew_new : boolean;
+    DEFINE
+        ns_go := (ns_q > 0) & (we_q = 0);
+        sn_go := (sn_q > 0) & (ew_q = 0);
+        we_go := (we_q > 0) & (sn_q = 0);
+        ew_go := (ew_q > 0) & (ns_q = 0);
+    ASSIGN
 
-DEFINE
-    ns_go := (ns_q > 0) & (we_q = 0);
-    sn_go := (sn_q > 0) & (ew_q = 0);
-    we_go := (we_q > 0) & (sn_q = 0);
-    ew_go := (ew_q > 0) & (ns_q = 0);
-ASSIGN
+        init(ns_q) := 0;
+        init(sn_q) := 0;
+        init(we_q) := 0;
+        init(ew_q) := 0;
 
-    init(ns_q) := 0;
-    init(sn_q) := 0;
-    init(we_q) := 0;
-    init(ew_q) := 0;
+        next(ns_q) := case
+            ns_new = TRUE & ns_go : ns_q;
+            ns_new = TRUE & !ns_go : ns_q + 1;
+            ns_go : ns_q - 1;
+            TRUE : ns_q;
+        esac;
 
-    next(ns_q) := case
-        ns_new = TRUE & ns_go : ns_q;
-        ns_new = TRUE & !ns_go : ns_q + 1;
-        ns_go : ns_q - 1;
-        TRUE : ns_q;
-    esac;
+        next(sn_q) := case
+            sn_new = TRUE & sn_go : sn_q;
+            sn_new = TRUE & !sn_go : sn_q + 1;
+            sn_go : sn_q - 1;
+            TRUE : sn_q;
+        esac;
 
-    next(sn_q) := case
-        sn_new = TRUE & sn_go : sn_q;
-        sn_new = TRUE & !sn_go : sn_q + 1;
-        sn_go : sn_q - 1;
-        TRUE : sn_q;
-    esac;
+        next(we_q) := case
+            we_new = TRUE & we_go : we_q;
+            we_new = TRUE & !we_go : we_q + 1;
+            we_go : we_q - 1;
+            TRUE : we_q;
+        esac;
 
-    next(we_q) := case
-        we_new = TRUE & we_go : we_q;
-        we_new = TRUE & !we_go : we_q + 1;
-        we_go : we_q - 1;
-        TRUE : we_q;
-    esac;
+        next(ew_q) := case
+            ew_new = TRUE & ew_go : ew_q;
+            ew_new = TRUE & !ew_go : ew_q + 1;
+            ew_go : ew_q - 1;
+            TRUE : ew_q;
+        esac;
 
-    next(ew_q) := case
-        ew_new = TRUE & ew_go : ew_q;
-        ew_new = TRUE & !ew_go : ew_q + 1;
-        ew_go : ew_q - 1;
-        TRUE : ew_q;
-    esac;
+    LTLSPEC NAME ns_dont_starve := G (ns_new -> F ns_go);
+    LTLSPEC NAME sn_dont_starve := G (sn_new -> F sn_go);
+    LTLSPEC NAME we_go_dont_starve := G (we_new -> F we_go);
+    LTLSPEC NAME ew_dont_starve := G (ew_new -> F ew_go);
 
-
-LTLSPEC G (ns_new -> F ns_go);
-LTLSPEC G (sn_new -> F sn_go);
-LTLSPEC G (we_new -> F we_go);
-LTLSPEC G (ew_new -> F ew_go);
-
-
-
-
-
+    LTLSPEC NAME no_deadlock := G ((ns_q > 0 | sn_q > 0 | ew_q > 0 | we_q > 0) -> F(ns_go | sn_go | we_go | ew_go));
