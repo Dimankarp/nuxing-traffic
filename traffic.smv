@@ -1,3 +1,53 @@
+MODULE road(car_new, r_q)
+    VAR
+        q : integer;
+
+    DEFINE
+        car_go := (q > 0) & (r_q = 0);
+
+    ASSIGN
+
+        init(q) := 0;
+
+        next(q) := case
+            car_new = TRUE & car_go : q;
+            car_new = TRUE & !car_go : q + 1;
+            car_go : q - 1;
+            TRUE : q;
+        esac;
+
+MODULE stream(period)
+
+    VAR
+        cnt : integer;
+
+    IVAR
+        car_new : boolean;
+        car_token : boolean;
+
+    DEFINE
+        is_random := period = 1;
+
+    ASSIGN
+
+        init(cnt) := 1;
+        init(car_token) := TRUE;
+
+        next(cnt) := case
+            cnt = period : 1;
+            TRUE : cnt + 1;
+        esac;
+
+        next(car_token) := case
+            is_random : TRUE;
+            car_new = TRUE : FALSE;
+            cnt = 1 : TRUE;
+            TRUE : car_token;
+        esac;
+
+    TRANS
+    car_new -> car_token;
+
 MODULE main
     VAR
         -- Road queues (North, South, West, East)
@@ -6,6 +56,7 @@ MODULE main
         we_q : integer;
         ew_q : integer;
     IVAR
+
         ns_new : boolean;
         sn_new : boolean;
         we_new : boolean;
